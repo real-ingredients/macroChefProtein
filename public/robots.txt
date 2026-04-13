@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://macrochef.fly.dev/sitemap.xml

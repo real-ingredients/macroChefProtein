@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "dileep15208@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'weight', 'height', 'age', 'activityLevel', 'dailyProteinGoal']) &&
+             data.weight is number && data.height is number && data.age is number &&
+             data.dailyProteinGoal is number;
+    }
+
+    function isValidRecipe(data) {
+      return data.keys().hasAll(['title', 'ingredients', 'instructions', 'proteinPerServing']) &&
+             data.title is string && data.title.size() < 200 &&
+             data.proteinPerServing is number;
+    }
+
+    function isValidMealLog(data) {
+      return data.keys().hasAll(['userId', 'proteinAmount', 'date']) &&
+             data.userId == request.auth.uid &&
+             data.proteinAmount is number;
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    // Recipes
+    match /recipes/{recipeId} {
+      allow read: if resource.data.isPublic == true || resource.data.authorId == request.auth.uid || isAdmin();
+      allow create: if isAuthenticated() && isValidRecipe(request.resource.data) && request.resource.data.authorId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.authorId == request.auth.uid && isValidRecipe(request.resource.data);
+      allow delete: if isAuthenticated() && (resource.data.authorId == request.auth.uid || isAdmin());
+    }
+
+    // Meal Logs (Subcollection of User)
+    match /users/{userId}/mealLogs/{logId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidMealLog(request.resource.data);
+      allow update: if isOwner(userId) && isValidMealLog(request.resource.data);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Feedback
+    match /feedback/{feedbackId} {
+      allow create: if isAuthenticated();
+      allow read: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User's physical profile and protein goals.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "weight": { "type": "number", "description": "Weight in kg" },
+        "height": { "type": "number", "description": "Height in cm" },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "very_active"] },
+        "dailyProteinGoal": { "type": "number" },
+        "mealTimings": {
+          "type": "object",
+          "properties": {
+            "breakfast": { "type": "string" },
+            "lunch": { "type": "string" },
+            "dinner": { "type": "string" }
+          }
+        },
+        "dietaryPreference": { "type": "string", "enum": ["none", "vegetarian", "vegan", "keto", "paleo", "mediterranean"] },
+        "region": { "type": "string", "enum": ["US", "Europe"] }
+      },
+      "required": ["uid", "weight", "height", "age", "activityLevel", "dailyProteinGoal"]
+    },
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A high-protein recipe, either AI-generated or user-shared.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "amount": { "type": "string" },
+              "protein": { "type": "number" }
+            }
+          }
+        },
+        "instructions": { "type": "array", "items": { "type": "string" } },
+        "proteinPerServing": { "type": "number" },
+        "calories": { "type": "number" },
+        "prepTime": { "type": "number" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "isPublic": { "type": "boolean" },
+        "region": { "type": "string" },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "ingredients", "instructions", "proteinPerServing"]
+    },
+    "MealLog": {
+      "title": "Meal Log",
+      "description": "A record of a meal consumed by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "recipeId": { "type": "string" },
+        "recipeTitle": { "type": "string" },
+        "proteinAmount": { "type": "number" },
+        "mealType": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "proteinAmount", "date"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "User feedback or bug reports.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["feedback", "bug"] },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents."
+    },
+    "/recipes/{recipeId}": {
+      "schema": "Recipe",
+      "description": "Public and private recipes."
+    },
+    "/users/{userId}/mealLogs/{logId}": {
+      "schema": "MealLog",
+      "description": "User's daily meal logs."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "User feedback collection."
+    }
+  }
+}
